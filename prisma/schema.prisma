@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id       String @id @default(uuid())
+  username String @unique
+  name     String
+  password String
+  role     Role   @default(CUSTOMER)
+  post     Post[]
+  rating Rating[]
+}
+
+model Post {
+  id           String  @id @default(uuid())
+  file         String
+  description  String
+  message      String?
+  customerpost String
+  customerId   User    @relation(fields: [customerpost], references: [id])
+  rating Rating[]
+}
+
+model Rating {
+  id String @id @default(uuid())
+  coment String
+  userRating String
+  userRatingID User @relation(fields: [userRating],references: [id])
+  posting String 
+  potingID Post @relation(fields: [posting],references: [id])
+}
+
+enum Role {
+  ADMIN
+  SUPERVISOR
+  CUSTOMER
+}
