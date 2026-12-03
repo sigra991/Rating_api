@@ -14,6 +14,33 @@ export const Userget = async (req,res) => {
     }
 }
 
+//get id user 
+export const userGetId = async (req,res) => {
+    const {id} = req.params
+    try {
+       const user = await prisma.user.findUnique({
+        where:{
+            id,
+        }
+       })
+        if (!user) {
+            return res.status(404).json({
+                message:"User not found"
+            })
+        }
+        return res.status(200).json({
+            message:"User found",
+            user
+        })
+        
+        
+    } catch (error) {
+        return res.status(500).json({
+            message:"internal server error",
+            error:error.message,
+        })
+    }
+}
 //post user 
 export const AddUser = async (req,res) => {
     const {username,name,password,role}= req.body
@@ -98,4 +125,67 @@ export const LoginUser = async (req, res) => {
             message: "Internal server error"
         });
     }    
+}
+
+export const EditUser =async (req,res) => {
+    const {id}=req.params
+    const{username,password,role,name}=req.body
+    try {
+        const user = await prisma.user.findUnique({
+            where:{
+                id
+            }
+        })
+        if (!user) {
+            return res.status(404).json({
+                message:"User tidak di temukan"
+            })
+        }
+        await prisma.user.update({
+            where:{
+                id
+            },
+            data:{
+                username:username ? username:user.username,
+                name:name?name:user.name,
+                password:password?password:user.password,
+                role:role?role:user.role
+            }
+        })
+        return res.status(200).json({
+            message:"Update berasil"
+        })
+    } catch (error) {
+        return res.status(500).json({
+            message:"internal server error"
+        })
+    }
+}
+
+
+export const DeleteUser =async (req,res) => {
+    try {
+        const user =await prisma.user.findUnique({
+            where:{
+                id
+            }
+        })
+        if (!user) {
+            return res.status(404).json({
+                message:"user not found"
+            })
+        }
+        await prisma.user.delete({
+            where:{
+                id
+            }
+        })
+        return res.status(200).json({
+            message:"User succesfuly deleted"
+        })
+    } catch (error) {
+        return res.status(500).json({
+            message:"internal server error"
+        })
+    }
 }

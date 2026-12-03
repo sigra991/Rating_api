@@ -14,5 +14,4 @@ RUN npx prisma generate
 COPY . .
 EXPOSE 5000
 
-# Jalankan migrasi database lalu nyalakan server
 CMD ["sh", "-c", "npx prisma migrate deploy && npm start"]
